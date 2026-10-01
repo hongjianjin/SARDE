@@ -4,3 +4,4 @@ data/log/
 # Keep packaged example data only; ignore generated analysis outputs under data/.
 data/*
 !data/*.txt
+module/RNAseq.ERCC.Main.R
