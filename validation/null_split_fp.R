@@ -26,6 +26,17 @@ make_splits <- function(m, nA) {
   ok
 }
 
+# TRUE when the two pseudo-groups are perfectly separated on PC1 of the TMM log-CPM
+# values (top 5000 variable genes). Such a split follows the dominant hidden
+# variation among the samples, so it is not a clean null.
+pc1_separates <- function(a, b, ids) {
+  d <- calcNormFactors(DGEList(counts[, ids]))
+  lc <- cpm(d, log = TRUE); lc <- lc[rowSums(cpm(d) > 1) >= 2, , drop = FALSE]
+  lc <- lc[order(apply(lc, 1, var), decreasing = TRUE)[seq_len(min(5000, nrow(lc)))], ]
+  pc1 <- prcomp(t(lc))$x[, 1]
+  max(pc1[a]) < min(pc1[b]) || max(pc1[b]) < min(pc1[a])
+}
+
 run_one <- function(a, b, m, use_ercc) {
   mm <- m[m$ID %in% c(a, b), ]
   mm$GROUP <- ifelse(mm$ID %in% a, "A", "B")
@@ -34,7 +45,7 @@ run_one <- function(a, b, m, use_ercc) {
                      counts_ERCC = if (use_ercc) ercc[, mm$ID] else NULL))))
   de <- res$DE
   sh <- res$ErccShift; st <- res$ErccStat
-  data.frame(n_genes = nrow(de), fdr05 = sum(de$adj.P.Val < 0.05), fdr10 = sum(de$adj.P.Val < 0.10),
+  data.frame(pc1_aligned = pc1_separates(a, b, mm$ID), n_genes = nrow(de), fdr05 = sum(de$adj.P.Val < 0.05), fdr10 = sum(de$adj.P.Val < 0.10),
              p05 = mean(de$P.Value < 0.05),
              # ERCC QC for the pseudo-comparison (NA for TMM runs)
              shift_fc = if (use_ercc) sh$Shift_FC else NA, shift_auc = if (use_ercc) sh$AUC else NA,
@@ -60,9 +71,9 @@ for (g in unique(meta$GROUP)) {
 res <- do.call(rbind, rows)
 dir.create("validation/results", showWarnings = FALSE)
 write.table(res, "validation/results/null_split_fp_by_split.txt", sep = "\t", quote = FALSE, row.names = FALSE)
-summ <- aggregate(cbind(fdr05, fdr10, p05) ~ norm, res, function(x) round(mean(x), 4))
-summ$n_splits <- as.vector(table(res$norm)[summ$norm])
-summ$max_fdr05 <- aggregate(fdr05 ~ norm, res, max)$fdr05
+summ <- aggregate(cbind(fdr05, fdr10, p05) ~ norm + pc1_aligned, res, function(x) round(mean(x), 4))
+summ$n_splits <- as.vector(table(res$norm, res$pc1_aligned)[cbind(summ$norm, as.character(summ$pc1_aligned))])
+summ$max_fdr05 <- aggregate(fdr05 ~ norm + pc1_aligned, res, max)$fdr05
 write.table(summ, "validation/results/null_split_fp_summary.txt", sep = "\t", quote = FALSE, row.names = FALSE)
 print(res); print(summ)
 cat("\nExpected under a valid null: p05 ~ 0.05, fdr05 ~ 0.\n")
