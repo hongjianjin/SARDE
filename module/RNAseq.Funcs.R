@@ -2744,8 +2744,6 @@ CreateMatIdFile <- function(mat, matIdFile) {
 ##### =====================================================================
 
 
-## TODO: add this section to main script or load these libraries along with other libraries ##
-library(enrichplot)
 library(fgsea)
 library(msigdbr)
 library(ggplot2)

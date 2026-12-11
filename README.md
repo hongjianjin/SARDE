@@ -18,11 +18,11 @@
 - [Maintainers](#maintainers)
 - [Contact](#contact)
 - [Notes](#notes)
-  - [Development enviroment](#development-enviroment)
+  - [Development environment](#development-environment)
   - [sessionInfo()](#sessioninfo)
 
 ## Introduction
-SARDE (Spike-in Aware RNA-seq Differential Expression; formerly SARDE) is an interactive R Shiny application for coding-independent RNA-seq analysis. SARDE supports differential expression analysis using limma-voom, interactive data visualization, and downstream functional enrichment analysis within a unified web interface.
+SARDE (Spike-in Aware RNA-seq Differential Expression; formerly SPADE) is an interactive R Shiny application for coding-independent RNA-seq analysis. SARDE supports differential expression analysis using limma-voom, interactive data visualization, and downstream functional enrichment analysis within a unified web interface. Current version: 3.0.1.
 
 Unlike most existing RNA-seq Shiny applications, SARDE incorporates ERCC spike-in controls for technical quality assessment and spike-in-based normalization. This enables users to directly compare results obtained using alternative normalization strategies, including TMM-based and ERCC-based workflows. By integrating established statistical methods with an accessible and reproducible analysis workflow, SARDE enables experimental researchers to perform comprehensive transcriptomic analyses without programming expertise.
 
@@ -37,7 +37,7 @@ Unlike most existing RNA-seq Shiny applications, SARDE incorporates ERCC spike-i
 ## Installation
 SARDE is a Shiny app, not an R package. Clone the repository and run `app.R`; there is nothing to build or install as a package.
 
-**Requirements:** R 4.4 or newer. R 4.3 is not recommended because some dependencies need older versions of their libraries.
+**Requirements:** R 4.4 or newer is recommended. R 4.4 has been confirmed to work. R 4.3 may need older versions of some package libraries.
 
 1. Clone the repository.
 ```bash
@@ -156,6 +156,10 @@ If there is no technical effect, the boxplots are centered around zero and becom
 27) fixed bug of the column name check in non-AutoMapper gene count matrix
 28) use RNAseqV2.3x as prefix of QuickFile output files
 29) optimization of the RLE plot
+30) renamed the application from SPADE to SARDE [12/11/2026].
+31) removed unused DESeq2 VST and SLAM-seq code; log2CPM is the only visualization transform [12/11/2026].
+32) removed package-style install; clone the repository, run `install.R`, then `shiny::runApp()` [12/11/2026].
+33) removed unused enrichplot and scatterpie dependencies; faster startup [12/11/2026].
 
 ## Maintainers
 
@@ -173,15 +177,9 @@ shiny app SARDE is co-developed by Dr. Hongjian Jin and Surbhi Sona at the St Ju
 ## Notes
 
 
-### Development enviroment 
-* BiocManager::install(version = "3.9")
-* options(repos = BiocManager::repositories())
-options(repos = list(CRAN = "https://cloud.r-project.org",  
-            BioCsoft = "https://bioconductor.org/packages/3.10/bioc",                                                  
-	    BioCann = "https://bioconductor.org/packages/3.10/data/annotation" ,                                               
-	    BioCexp ="https://bioconductor.org/packages/3.10/data/experiment" ,
-            BioCworkflows = "https://bioconductor.org/packages/3.10/workflows" )) 
-*Disable OneDrive syncing if you use local R Studio in Windows/St Jude deskPC or laptop.
+### Development environment
+* SARDE was developed on R 4.3.3 (macOS, Apple silicon); see `sessionInfo()` below. R 4.4 or newer is recommended for new installs.
+* Disable OneDrive syncing if you use local RStudio on a Windows desktop or laptop.
 
 ### sessionInfo()
 ```R

@@ -53,4 +53,8 @@
 27) fixed bug of the column name check in non-AutoMapper gene count matrix
 28) use RNAseqV2.3x as prefix of QuickFile output files
 29) optimization of the RLE plot
+30) renamed the application from SPADE to SARDE [12/11/2026].
+31) removed unused DESeq2 VST and SLAM-seq code; log2CPM is the only visualization transform [12/11/2026].
+32) removed package-style install; clone the repository, run `install.R`, then `shiny::runApp()` [12/11/2026].
+33) removed unused enrichplot and scatterpie dependencies; faster startup [12/11/2026].
 

@@ -1,10 +1,11 @@
 # Install the R packages SARDE needs. Run from the project root:
 #   Rscript install.R
-# Requires R >= 4.4. See README.md for the system libraries needed on Linux/macOS/Windows.
+# R >= 4.4 is recommended. See README.md for the system libraries needed on Linux/macOS/Windows.
 
 min_r <- "4.4.0"
 if (getRversion() < min_r) {
-  stop("SARDE requires R >= ", min_r, ". You are running R ", getRversion(), ".", call. = FALSE)
+  warning("SARDE is recommended for R >= ", min_r, ". You are running R ", getRversion(),
+          "; some packages may need older versions.", call. = FALSE)
 }
 
 # CRAN packages
@@ -14,7 +15,7 @@ pkgs_cran <- c(
   "shinyjs", "shinydisconnect", "shinycssloaders", "bslib", "fresh",
   # Plotting
   "ggplot2", "ggrepel", "plotly", "heatmaply", "patchwork", "reshape2",
-  "ggtext", "gridExtra", "scales", "scatterpie",
+  "ggtext", "gridExtra", "scales",
   # Tables / data manipulation / files
   "DT", "dplyr", "data.table", "tibble", "stringr", "tidyverse",
   "openxlsx", "zip", "markdown", "htmltools", "fontawesome",
@@ -23,7 +24,7 @@ pkgs_cran <- c(
 )
 
 # Bioconductor packages
-pkgs_bioc <- c("edgeR", "limma", "fgsea", "enrichplot", "rtracklayer")
+pkgs_bioc <- c("edgeR", "limma", "fgsea", "rtracklayer")
 
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
   install.packages("BiocManager")
