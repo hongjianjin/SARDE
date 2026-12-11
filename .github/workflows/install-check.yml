@@ -1,0 +1,58 @@
+name: install-check
+
+# Installs SARDE from a blank R on Windows, macOS and Ubuntu, starts the app, and
+# runs an ERCC-aware differential expression on the bundled example data.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  install:
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.os }} / R ${{ matrix.r }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        r: ['4.4', 'release']
+    env:
+      R_KEEP_PKG_SOURCE: no
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.r }}
+          use-public-rspm: true
+
+      - name: System libraries (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev \
+            libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev
+
+      - name: Install SARDE dependencies (as a user would)
+        run: Rscript install.R
+
+      - name: Pipeline smoke test (example data, TMM and ERCC)
+        run: Rscript tests/smoke_pipeline.R
+
+      - name: App smoke test (start the app and fetch the page)
+        shell: bash
+        run: bash tests/smoke_app.sh
+
+      - name: Session info
+        if: always()
+        run: Rscript -e "sessionInfo()"
+
+      - name: Upload app log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-log-${{ matrix.os }}-R${{ matrix.r }}
+          path: app.log
+          if-no-files-found: ignore

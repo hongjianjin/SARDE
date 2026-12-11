@@ -5,3 +5,5 @@ data/log/
 data/*
 !data/*.txt
 module/RNAseq.ERCC.Main.R
+app.log
+page.html
