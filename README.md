@@ -1,7 +1,5 @@
 ## SARDE: ERCC Spike-in Aware RNA-seq Differential Expression and Functional Enrichment Analysis
 
-<img src="www/SPADE_logo_small.png" alt="SARDE logo" width="180"/>
-
 ## Table of Contents
 - [Introduction](#introduction)
 - [Features](#features)
