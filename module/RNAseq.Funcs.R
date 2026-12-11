@@ -261,7 +261,7 @@ CleanGeneIdentifiers <- function(counts, genes, fallback = NULL, context = "Read
 #' @param row.names Row names argument passed to `read.table`.
 #' @param filterFlag Logical flag to filter by biotype and annotation level.
 #'
-#' @return Invisible list with `counts`, `annotation`, `counts_total`, and `raw`.
+#' @return Invisible list with `counts`, `annotation`, and `raw`.
 ReadCount <- function(countFile, fill = TRUE, check.names = FALSE,
                       header = TRUE, sep = "\t", quote = "", row.names = NULL,
                       filterFlag = T) {
@@ -337,7 +337,7 @@ ReadCount <- function(countFile, fill = TRUE, check.names = FALSE,
   kept <- !tolower(colnames(counts)) %in% tolower(c("geneID", "gene", "symbol", "geneSymbol", "bioType", "annotationLevel"))
   counts <- counts[, colnames(counts)[kept]]
   counts <- cbind(gene = genes, counts)
-  return(invisible(list(counts = counts, annotation = annotation, counts_total = NULL, raw = raw)))
+  return(invisible(list(counts = counts, annotation = annotation, raw = raw)))
 }
 
 ######################################################
@@ -2379,337 +2379,20 @@ intersect2 <- function(query = q, ref = r, ignore.case = T) {
   return(res)
 }
 
-###################################
-######################################################
-#' Detect SLAM-seq count matrix columns
-#'
-#' Checks whether a count table contains paired total and Tc-read columns in the
-#' expected slamdunk naming convention.
-#'
-#' @param counts Count table.
-#' @param totalCountKeyword Suffix used for total count columns.
-#' @param tcCountKeyword Suffix used for Tc read count columns.
-#'
-#' @return Logical flag indicating SLAM-seq column format detection.
-IsSLAMseqCount <- function(counts, totalCountKeyword = "_ReadCount", tcCountKeyword = "_TcReadCount") {
-  idx_total <- grep(paste0(totalCountKeyword, "$"), colnames(counts))
-  idx_tc <- grep(paste0(tcCountKeyword, "$"), colnames(counts))
-  if (length(idx_total) == 0 || length(idx_tc) == 0 || length(idx_total) != length(idx_tc)) {
-    cat("\nInfo: invalid slamdunk format!\n")
-    cat(length(idx_total), length(idx_tc), "\n")
-    return(FALSE)
-  } else {
-    cat("\nInfo: valid slamdunk format!\n")
-    return(TRUE)
-  }
-}
-
-# =====================================================
-#' Read RNA-seq or SLAM-seq count matrices
-#'
-#' Loads a count table, applies optional annotation filters, and returns either
-#' standard RNA-seq counts or paired Tc/total count matrices for SLAM-seq data.
-#'
-#' @param countFile Path to the count matrix file.
-#' @param filterFlag Logical flag to filter by biotype and annotation level.
-#' @param fill Passed to `read.table`.
-#' @param check.names Passed to `read.table`.
-#' @param header Passed to `read.table`.
-#' @param sep Field separator used in the count file.
-#' @param quote Quote character used in the count file.
-#' @param row.names Row names argument passed to `read.table`.
-#' @param totalCountKeyword Suffix used for total count columns.
-#' @param tcCountKeyword Suffix used for Tc read count columns.
-#' @param aggregateId Logical flag to aggregate duplicated gene IDs.
-#'
-#' @return Invisible list with `counts`, `annotation`, `counts_total`, and `raw`.
-ReadCountSLAM <- function(countFile, filterFlag = F, fill = TRUE, check.names = FALSE,
-                          header = TRUE, sep = "\t", quote = "", row.names = NULL, totalCountKeyword = "_ReadCount", tcCountKeyword = "_TcReadCount", aggregateId = T) {
-  counts0 <- read.table(countFile,
-    fill = fill, check.names = FALSE,
-    stringsAsFactors = F, row.names = row.names,
-    header = header, sep = sep, quote = quote
-  )
-  # counts <- na.omit(counts)
-  raw <- counts0
-  geneColumns <- c("gene", "geneID", "geneSymbol")
-  if (all(!geneColumns %in% tolower(colnames(counts0)))) {
-    cat("\nError: missing required column [gene,  geneID or geneSymbol] in your count matrix file.\n")
-    shinyalert(title = "Warning!", text = paste0("\n\nProbably the required column [gene, geneID or geneSymbol] is missing in your count matrix file."), type = "warning", confirmButtonCol = "#DD5600")
-  }
-  if (filterFlag == T) {
-    if ("bioType" %in% colnames(counts0)) {
-      counts0 <- counts0[counts0$bioType == "protein_coding", ]
-    }
-    if ("annotationLevel" %in% colnames(counts0)) {
-      counts0 <- counts0[counts0$annotationLevel <= 3, ]
-    }
-  }
-  kept <- !tolower(colnames(counts0)) %in% tolower(c("Chromosome", "Start", "End", "Strand", "Length", "bioType", "annotationLevel"))
-  counts <- counts0[, kept]
-  if (aggregateId) {
-    if (sum(duplicated(counts$geneID))) {
-      counts <- aggregate(x = counts[, !colnames(counts) %in% geneColumns], by = counts[, geneColumns], FUN = sum, na.rm = TRUE)
-    }
-  } else {
-    counts$geneID <- make.names(counts$geneID, unique = T)
-    counts$geneSymbol <- make.names(counts$geneSymbol, unique = T)
-  }
-  if ("geneSymbol" %in% colnames(counts)) {
-    genes <- counts[, "geneSymbol"]
-  } else if ("gene" %in% tolower(colnames(counts))) {
-    genes <- counts[, match("gene", tolower(colnames(counts)))]
-  } else if ("symbol" %in% tolower(colnames(counts))) {
-    genes <- counts[, match("symbol", tolower(colnames(counts)))]
-  } else {
-    cat("\n Warning in ReadCountSLAM function: gene, symbol or geneSymbol column was not found in count table!")
-    cat("\n Unique values of the first column will be used as gene column\n\n")
-    genes <- counts[, 1]
-  }
-  if ("geneID" %in% colnames(counts)) {
-    # multiple ENSEMBL IDs could be assigned to one gene symbol.
-    annotation <- counts[, c("geneID", "geneSymbol")] # keep intact ensembl id and gene name
-    ind_nonUniqGenes <- duplicated(genes)
-    genes[ind_nonUniqGenes] <- paste(genes[duplicated(genes)], "_", counts$geneID[ind_nonUniqGenes], sep = "")
-    annotation$geneSymbol.ID <- genes
-    rownames(annotation) <- genes
-    rownames(counts) <- genes
-  } else {
-    counts <- counts[!duplicated(genes), ] # make sure rownames are unique
-    rownames(counts) <- genes[!duplicated(genes)]
-    genes <- genes[!duplicated(genes)]
-    annotation <- NA
-  }
-  if (!IsSLAMseqCount(counts, totalCountKeyword = totalCountKeyword, tcCountKeyword = tcCountKeyword)) {
-    cat("\nInfo: RNAseq count file!\n")
-    kept <- !tolower(colnames(counts)) %in% tolower(c("geneID", "gene", "symbol", "geneSymbol", "bioType", "annotationLevel"))
-    counts <- counts[, colnames(counts)[kept]]
-    counts <- cbind(gene = genes, counts)
-    return(invisible(list(counts = counts, annotation = annotation, counts_total = NULL, raw = raw)))
-  } else {
-    cat("\nInfo: SLAMseq count file!\n")
-    idx_total <- grep(paste0(totalCountKeyword, "$"), colnames(counts))
-    idx_tc <- grep(paste0(tcCountKeyword, "$"), colnames(counts))
-    counts_total <- counts[, idx_total]
-    counts_total <- cbind(gene = genes, counts_total)
-    colnames(counts_total) <- gsub(totalCountKeyword, "", colnames(counts_total))
-    counts_tc <- counts[, idx_tc]
-    counts_tc <- cbind(gene = genes, counts_tc)
-    colnames(counts_tc) <- gsub(tcCountKeyword, "", colnames(counts_tc))
-    return(invisible(list(counts = counts_tc, annotation = annotation, counts_total = counts_total, raw = raw)))
-  }
-}
-
-######################################################
-#' Run two-group SLAM-seq differential expression
-#'
-#' Fits a limma-voom model to Tc read counts while normalizing with paired total
-#' counts and optionally writes the result table.
-#'
-#' @param counts Tc read-count matrix.
-#' @param counts_total Matched total read-count matrix.
-#' @param annotation Optional annotation table.
-#' @param meta Metadata table with sample IDs and groups.
-#' @param comp Comparison string in the form `Exp_VS_Ctl`.
-#' @param outFile Optional output file path.
-#' @param cutoff_count Raw-count filtering threshold.
-#' @param cutoff_cpm Reserved CPM cutoff argument for compatibility.
-#' @param logFile Optional log file path.
-#'
-#' @return Invisible list with `DEGs` table and aligned `meta` table.
-SLAMseqDE <- function(counts = counts, counts_total = NULL, annotation = NULL, meta = meta, comp = comp, outFile = NA, cutoff_count = 0, cutoff_cpm = 0, logFile = NA) {
-  ## created on 9/16/2022 for SLAMseq
-  if (!is.data.frame(counts)) {
-    cat("\n** Error in SLAMseqDE function: parameter [counts] must be a data.frame! **\n\n")
-    stop("Exit...")
-  }
-  if (!is.data.frame(meta)) {
-    cat("\n** Error in SLAMseqDE function: parameter [meta] must be a data.frame! **\n\n")
-    stop("Exit...")
-  }
-
-  comp <- gsub(" ", "", comp)
-  comp <- gsub("_[vV][Ss]_", "_VS_", comp)
-  keywords <- unlist(strsplit(comp, "_VS_")) # Exp_vs_Ctl ==> Exp, Ctl
-  ExpLabel <- keywords[1]
-  CtlLabel <- keywords[2]
-
-  aligned <- AlignMetaToCounts(meta, counts)
-  meta <- aligned$meta
-  counts <- aligned$counts
-  if (!is.null(counts_total)) {
-    counts_total <- AlignCountsToMeta(counts_total, meta)
-  }
-  if (nrow(meta) == 0) {
-    stop("No metadata samples matched count matrix columns.")
-  }
-
-  usedNewName <- FALSE
-  partialMatchFlag <- FALSE
-  if (usedNewName & "NEWNAME" %in% colnames(meta)) { # complete match
-    Exp <- meta[toupper(meta$GROUP) == toupper(ExpLabel), "NEWNAME"]
-    Ctl <- meta[toupper(meta$GROUP) == toupper(CtlLabel), "NEWNAME"]
-    rownames(meta) <- meta$NEWNAME
-  } else {
-    Exp <- meta[toupper(meta$GROUP) == toupper(ExpLabel), "ID"]
-    Ctl <- meta[toupper(meta$GROUP) == toupper(CtlLabel), "ID"]
-    rownames(meta) <- meta$ID
-  }
-  msg <- paste0("\n[SLAMseqDE]: ", ExpLabel, ", n = ", length(Exp), "; ", CtlLabel, ", n = ", length(Ctl), "\n")
-  cat(msg)
-  if (min(length(Exp), length(Ctl)) < 2) { # partial match, 8/28/2020
-    cat("\nWarning - no matched comparison. Trying partial match. ")
-    if (usedNewName & "NEWNAME" %in% colnames(meta)) {
-      Exp <- meta[grepl(ExpLabel, meta$GROUP, ignore.case = T), "NEWNAME"]
-      Ctl <- meta[grepl(CtlLabel, meta$GROUP, ignore.case = T), "NEWNAME"]
-      rownames(meta) <- meta$NEWNAME
-    } else {
-      Exp <- meta[grepl(ExpLabel, meta$GROUP, ignore.case = T), "ID"]
-      Ctl <- meta[grepl(CtlLabel, meta$GROUP, ignore.case = T), "ID"]
-      rownames(meta) <- meta$ID
-    }
-    nonUniqMatch <- length(intersect(Exp, Ctl))
-    if (nonUniqMatch > 0) {
-      cat(paste0("\n\t Error: non-unique partial match between comparison string and meta$GROUP [n = ", nonUniqMatch, "]"))
-      stop(paste0("Non-unique partial match between comparison and meta$GROUP [n = ", nonUniqMatch, "]"))
-    }
-
-    if (min(length(Exp), length(Ctl)) < 2) {
-      cat("\n Error: no /not enough matched samples for comparison.")
-      cat("\n\t[SLAMseqDE]: Please check whether meta$GROUP matches with  comparisons.lst.\n")
-      stop(paste0("Not enough matched samples. ", ExpLabel, ": n=", length(Exp), "; ", CtlLabel, ": n=", length(Ctl)))
-    }
-    cat(paste0("[looks good]\n"))
-    partialMatchFlag <- TRUE
-  }
-  grp <- c(Exp, Ctl)
-  meta <- meta[grp, ]
-
-
-  counts <- counts[, rownames(meta)]
-  counts_total <- counts_total[, rownames(meta)]
-
-  if ("NEWNAME" %in% colnames(meta) & usedNewName) {
-    colnames(counts) <- meta[match(colnames(counts), meta$ID), "NEWNAME"]
-  }
-
-  # =========TMM normalization and voom transformation===========
-  # cat("\n\nTMM normalization...\n")
-  if (partialMatchFlag) { # change group label if using partial match
-    usedGroup <- meta$GROUP
-    usedGroup[grepl(ExpLabel, meta$GROUP)] <- ExpLabel
-    usedGroup[grepl(CtlLabel, meta$GROUP)] <- CtlLabel
-    meta$GROUP <- usedGroup # update group label 5/13/2022 9:44 AM
-  } else {
-    usedGroup <- meta$GROUP
-  }
-  # print(usedGroup)
-  dge <- DGEList(counts = counts, group = usedGroup)
-
-  keep <- rowSums(counts > cutoff_count) >= min(table(meta$GROUP))
-  cat("\nfilteration (Tc_ReadCount): Keep ", sum(keep), " genes\n")
-  counts <- counts[keep, ]
-  counts_total <- counts_total[keep, ]
-
-  dge <- dge[keep, keep.lib.sizes = FALSE]
-
-  TS <- c(rep("Exp", length(Exp)), rep("Ctl", length(Ctl)))
-  TS <- factor(TS, levels = c("Exp", "Ctl"))
-  if ("BATCH" %in% colnames(meta)) {
-    BATCH <- factor(meta$BATCH)
-    if (length(levels(BATCH)) > 1) { # 8/28/2020
-      design <- model.matrix(~ 0 + TS + BATCH)
-      colnames(design)[1:2] <- c(levels(TS)) # 4/5/2018 revised
-    } else {
-      design <- model.matrix(~ 0 + TS)
-      colnames(design) <- c(levels(TS))
-    }
-  } else if ("GENDER" %in% colnames(meta)) {
-    GENDER <- factor(meta$GENDER)
-    if (length(levels(GENDER)) > 1) { # 8/28/2020
-      design <- model.matrix(~ 0 + TS + GENDER) # GENDER correction?
-      colnames(design)[1:2] <- c(levels(TS)) # 4/5/2018 revised
-    } else {
-      design <- model.matrix(~ 0 + TS + GENDER) # GENDER correction?
-      colnames(design) <- c(levels(TS))
-    }
-  } else {
-    design <- model.matrix(~ 0 + TS)
-    colnames(design) <- c(levels(TS))
-  }
-
-  # dge <- calcNormFactors(dge)
-  dge_total <- DGEList(counts = counts_total, group = usedGroup)
-  dge_total <- calcNormFactors(dge_total, method = "TMM")
-  dge$samples$norm.factors <- dge_total$samples$norm.factors
-
-  # dge$samples$norm.factors <- colSums(counts_total)/colSums(counts)
-  cpm_result <- as.data.frame(cpm(dge, log = T)) # Yiping suggested 9/28/2022
-  cpm_result <- round(cpm_result, 2)
-
-  # cat("\nRunning Voom transformation...\n")
-  v <- voom(dge, design, plot = F)
-
-  Exp.mean <- apply(cpm_result[, Exp], 1, mean)
-  Ctl.mean <- apply(cpm_result[, Ctl], 1, mean)
-
-  # ===========voom=============
-  fit <- lmFit(v, design)
-  cont.matrix <- makeContrasts(Diff = (Exp - Ctl), levels = design)
-  fitcon <- contrasts.fit(fit, cont.matrix)
-  fitcon <- eBayes(fitcon)
-  comb <- topTable(fitcon, n = nrow(dge))
-
-  comb <- comb[, !colnames(comb) %in% c("B")] #  add back "t" on 9/28/2022
-  comb$logFC <- round(comb$logFC, 2)
-  comb$AveExpr <- round(comb$AveExpr, 2)
-  colnames(comb) <- gsub("^t$", "t.Statistic", colnames(comb))
-  colnames(comb) <- gsub("logFC", "log2FC", colnames(comb))
-
-  # comb$P.Value <- format.pval(comb$P.Value)
-  # comb$adj.P.Val <- format.pval(comb$adj.P.Val)
-  comb_ncol <- ncol(comb)
-  used <- cbind(comb, round(Exp.mean[rownames(comb)], 2), round(Ctl.mean[rownames(comb)], 2))
-  colnames(used)[(comb_ncol + 1):(comb_ncol + 2)] <- paste(keywords, ".AveExpr", sep = "")
-  res <- cbind(used, round(v$E[rownames(comb), ], 2))
-  diff_table <- cbind(gene = rownames(res), res)
-
-  if (!is.na(outFile)) {
-    finalTable <- res
-    # colnames(finalTable) <- gsub("logFC", "log2FC", colnames(finalTable))
-    colnames(finalTable) <- gsub("adj.P.Val", "FDR", colnames(finalTable))
-    if (!is.null(annotation) && all(c("geneID", "geneSymbol") %in% colnames(annotation))) {
-      finalTable <- cbind(annotation[rownames(finalTable), c("geneID", "geneSymbol")], finalTable)
-    } else {
-      finalTable <- cbind(gene = rownames(finalTable), finalTable)
-    }
-    write.table(finalTable, file = outFile, sep = "\t", col.names = TRUE, row.names = F, quote = F)
-  }
-  return(invisible(list(DEGs = diff_table, meta = meta)))
-}
-######################################################
-# 9/30/2022 for SLAMseq
 ######################################################
 #' Transform count matrices for visualization
 #'
-#' Applies log2, log2 CPM, or DESeq2 VST normalization to RNA-seq or SLAM-seq
-#' count data.
+#' Applies a log2 or log2 CPM transformation to RNA-seq count data.
 #'
 #' @param count Count matrix.
 #' @param meta Metadata table with sample annotations.
-#' @param norm.method Normalization method (`log2CPM`, `log2`, or `vst`).
-#' @param total_count Optional total-count matrix for SLAM-seq scaling.
+#' @param norm.method Transformation method (`log2CPM` or `log2`).
 #'
 #' @return Normalized numeric matrix.
-DataTransform <- function(count, meta = NULL, norm.method = "log2CPM", total_count = NULL) {
+DataTransform <- function(count, meta = NULL, norm.method = "log2CPM") {
   # norm.method:
-  #   log2: log2 (count+1)
+  #   log2: log2 (count+0.5)
   #   log2CPM: log2 (CPM)
-  #   vst:
-  # total_count, required for SLAMseq
-  #   count=Tc_Readcount
-  #   total_count= total_Readcount
-
   cat("\nInfo: counts ", dim(count))
   cat("\nInfo: meta ", dim(meta))
   print(meta)
@@ -2719,34 +2402,7 @@ DataTransform <- function(count, meta = NULL, norm.method = "log2CPM", total_cou
   count <- count[, commonIds]
   count <- count[, unlist(lapply(count, is.numeric))]
   cat("\nInfo: counts ", dim(count))
-  if (!is.null(total_count)) {
-    cat("\nscaled by total counts, ")
-    total_count <- total_count[, commonIds]
-    # rownames(total_count) <- genes
-    cat("\ntotal_counts\n")
-    # print(colnames(total_count))
-    cat(dim(total_count))
-  }
-  if (norm.method == "vst") {
-    is_DESeq2_available <- suppressPackageStartupMessages(require("DESeq2"))
-    if (!is_DESeq2_available) {
-      cat("\nError: DESeq2 is not installed.")
-      stop("DESeq2 is not installed. Please install it to use VST normalisation.")
-    }
-    cat("[vst]")
-
-    meta$GROUP <- factor(meta$GROUP, levels = unique(meta$GROUP))
-    dds <- DESeqDataSetFromMatrix(countData = count, colData = meta, design = ~GROUP)
-    dds <- estimateSizeFactors(dds)
-    if (!is.null(total_count)) {
-      print(dim(total_count))
-      dds_total <- DESeqDataSetFromMatrix(countData = total_count, colData = meta, design = ~GROUP)
-      dds_total <- estimateSizeFactors(dds_total)
-      sizeFactors(dds) <- sizeFactors(dds_total)
-    }
-    vsd <- varianceStabilizingTransformation(dds, blind = T)
-    return(assay(vsd))
-  } else if (norm.method == "log2") {
+  if (norm.method == "log2") {
     cat("[log2]")
     return(log2(count + 0.5))
   } else if (norm.method == "log2cpm") {
@@ -2754,16 +2410,11 @@ DataTransform <- function(count, meta = NULL, norm.method = "log2CPM", total_cou
     is_edgeR_available <- suppressPackageStartupMessages(require("edgeR"))
     cat("\nInfo: log2CPM transformtion.")
     cat("\ninfo: calss(counts), ", class(count))
-    if (!is.null(total_count)) {
-      total_count <- total_count[, unlist(lapply(total_count, is.numeric))]
-      log2CPM <- cpm(count, log = T, lib.size = colSums(total_count))
-    } else {
-      log2CPM <- cpm(count, log = T)
-    }
+    log2CPM <- cpm(count, log = T)
     cat("\nInfo: dim(log2CPM)", dim(log2CPM), "\n")
     return(log2CPM)
   } else {
-    stop(paste0("Invalid norm.method in DataTransform: '", norm.method, "'. Use log2CPM, log2, or vst."))
+    stop(paste0("Invalid norm.method in DataTransform: '", norm.method, "'. Use log2CPM or log2."))
   }
 }
 #######################################
@@ -3037,7 +2688,6 @@ PlotPCA <- function(df, meta, scale = T, topn = 3000, outFile = NA, coordFile = 
 PCA2d <- function(dat, meta = NULL, dataType = "RNAseq", scale = T, topn = 3000, outFile = NA, coordFile = NA, label = F) {
   # meta <- tables$meta_used
   # dat <- tables$counts
-  # dat_total <- tables$counts_total
   colnames(meta) <- toupper(colnames(meta))
   if (!"ID" %in% colnames(meta) | !"GROUP" %in% colnames(meta)) {
     cat("\nInvalid meta file. ID or/and Group column(s) not found.\n")

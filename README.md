@@ -1,6 +1,6 @@
-## SPADE: ERCC Spike-in Aware RNA-seq Differential Expression and Functional Enrichment Analysis
+## SARDE: ERCC Spike-in Aware RNA-seq Differential Expression and Functional Enrichment Analysis
 
-<img src="www/SPADE_logo_small.png" alt="SPADE logo" width="180"/>
+<img src="www/SPADE_logo_small.png" alt="SARDE logo" width="180"/>
 
 ## Table of Contents
 - [Introduction](#introduction)
@@ -22,9 +22,9 @@
   - [sessionInfo()](#sessioninfo)
 
 ## Introduction
-SPADE (Spike-in Powered Analysis of Differential Expression and Enrichment) is an interactive R Shiny application for coding-independent RNA-seq analysis. SPADE supports differential expression analysis using limma-voom, interactive data visualization, and downstream functional enrichment analysis within a unified web interface.
+SARDE (Spike-in Aware RNA-seq Differential Expression; formerly SARDE) is an interactive R Shiny application for coding-independent RNA-seq analysis. SARDE supports differential expression analysis using limma-voom, interactive data visualization, and downstream functional enrichment analysis within a unified web interface.
 
-Unlike most existing RNA-seq Shiny applications, SPADE incorporates ERCC spike-in controls for technical quality assessment and spike-in-based normalization. This enables users to directly compare results obtained using alternative normalization strategies, including TMM-based and ERCC-based workflows. By integrating established statistical methods with an accessible and reproducible analysis workflow, SPADE enables experimental researchers to perform comprehensive transcriptomic analyses without programming expertise.
+Unlike most existing RNA-seq Shiny applications, SARDE incorporates ERCC spike-in controls for technical quality assessment and spike-in-based normalization. This enables users to directly compare results obtained using alternative normalization strategies, including TMM-based and ERCC-based workflows. By integrating established statistical methods with an accessible and reproducible analysis workflow, SARDE enables experimental researchers to perform comprehensive transcriptomic analyses without programming expertise.
 
 ## Features
 * Coding-independent RNA-seq differential expression analysis using limma-voom.
@@ -35,36 +35,29 @@ Unlike most existing RNA-seq Shiny applications, SPADE incorporates ERCC spike-i
 * Reproducible output tables, plots, PCA coordinate files, QC metric tables, and downloadable analysis results.
 
 ## Installation
-Create a conda environment and activate it.
+SARDE is a Shiny app, not an R package. Clone the repository and run `app.R`; there is nothing to build or install as a package.
+
+**Requirements:** R 4.4 or newer. R 4.3 is not recommended because some dependencies need older versions of their libraries.
+
+1. Clone the repository.
 ```bash
-conda create --name RNAseqV3_env r-base=4.3
-conda activate RNAseqV3_env
+git clone https://github.com/hongjianjin/SARDE.git
+cd SARDE
 ```
-
-Install core R tooling.
-```r
-install.packages("BiocManager")
+2. Install the system libraries that R packages need to compile (typical requirements; adjust for your system).
+   * Ubuntu/Debian: `sudo apt-get install libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev`
+   * macOS: install the Xcode command line tools (`xcode-select --install`).
+   * Windows: install [Rtools](https://cran.r-project.org/bin/windows/Rtools/) that matches your R version.
+3. Install the R packages (CRAN and Bioconductor) from the project root.
+```bash
+Rscript install.R
 ```
-
-Install or verify these core tools/packages (with links):
-* [Conda](https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html)
-* [R](https://www.r-project.org/)
-* [BiocManager](https://cran.r-project.org/package=BiocManager)
-* [shiny](https://cran.r-project.org/package=shiny)
-* [limma](https://bioconductor.org/packages/limma)
-* [edgeR](https://bioconductor.org/packages/edgeR)
-* [DESeq2](https://bioconductor.org/packages/DESeq2)
-* [fgsea](https://bioconductor.org/packages/fgsea)
-* [enrichR](https://cran.r-project.org/package=enrichR)
-
-If any package fails from R, try conda-forge/bioconda equivalents for that package.
-
-Launch the app from the project root.
+4. Launch the app from the project root.
 ```r
 shiny::runApp()
 ```
 
-Alternative: run `Rscript install.R` to install missing CRAN and Bioconductor packages in one step.
+The full dependency list is in `install.R`. If installation of a package fails, the script reports which one.
 
 ## Method
 ### Data Preparation
@@ -175,7 +168,7 @@ If there is no technical effect, the boxplots are centered around zero and becom
 [Surbhi Sona]: https://github.com/2019surbhi
 
 ## Contact
-shiny app RNAseqV3 is co-developed by Dr. Hongjian Jin and Surbhi Sona at the St Jude Children's Research Hospital. For collaborations or any other matters, please contact hongjian.jinATstjude.org
+shiny app SARDE is co-developed by Dr. Hongjian Jin and Surbhi Sona at the St Jude Children's Research Hospital. For collaborations or any other matters, please contact hongjian.jinATstjude.org
 
 ## Notes
 

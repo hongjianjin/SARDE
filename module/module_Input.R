@@ -827,7 +827,6 @@ InputServer <- function(id, tables, projSpace,
       )
       counts <- rawData[["counts"]]
       counts_unfiltered <- rawData_unfiltered[["counts"]]
-      counts_total <- rawData[["counts_total"]]
       annotation <- rawData[["annotation"]]
       counts_ERCC <- NULL
       # Keep ERCC matrix available for QC choice flow, even when TMM is selected.
@@ -868,7 +867,6 @@ InputServer <- function(id, tables, projSpace,
         tables$counts <- NULL
         tables$counts_unfiltered <- NULL
         tables$rawCounts <- NULL
-        tables$counts_total <- NULL
         tables$annotation <- NULL
         flashMessage("Invalid Expression Matrix", "Invalid expression matrix!", type = "error")
         return(invisible(FALSE))
@@ -878,7 +876,6 @@ InputServer <- function(id, tables, projSpace,
       tables$counts_unfiltered <- counts_unfiltered
       tables$countFile <- countPath
       tables$rawCounts <- rawCounts
-      tables$counts_total <- counts_total
       tables$exprStatus <- TRUE
       tables$annotation <- annotation
       output$contentsMat <- renderTable({
@@ -904,7 +901,7 @@ InputServer <- function(id, tables, projSpace,
       if (isTRUE(tables$metaStatus) && !is.null(tables$meta_all)) {
         tables$log2CPM <- DataTransform(counts,
           meta = tables$meta_all,
-          norm.method = "log2CPM", total_count = NULL
+          norm.method = "log2CPM"
         )
         tables$norm.data <- tables$log2CPM
         renderDiagnosticPlots(counts, tables$prefix)
@@ -1050,7 +1047,7 @@ InputServer <- function(id, tables, projSpace,
       if (tables$metaStatus && tables$exprStatus) {
         tables$log2CPM <- DataTransform(counts,
           meta = tables$meta_all,
-          norm.method = "log2CPM", total_count = NULL
+          norm.method = "log2CPM"
         )
         tables$norm.data <- tables$log2CPM
         matIdFileStatus <- CreateMatIdFile(counts, matIdFile)
@@ -1107,7 +1104,7 @@ InputServer <- function(id, tables, projSpace,
       if (tables$metaStatus && tables$exprStatus) {
         tables$log2CPM <- DataTransform(counts,
           meta = tables$meta_all,
-          norm.method = "log2CPM", total_count = NULL
+          norm.method = "log2CPM"
         )
         tables$norm.data <- tables$log2CPM
         renderDiagnosticPlots(counts, tables$prefix)
@@ -1167,7 +1164,7 @@ InputServer <- function(id, tables, projSpace,
       if (tables$metaStatus && tables$exprStatus) {
         tables$log2CPM <- DataTransform(counts,
           meta = tables$meta_all,
-          norm.method = "log2CPM", total_count = NULL
+          norm.method = "log2CPM"
         )
         tables$norm.data <- tables$log2CPM
         renderDiagnosticPlots(counts, tables$prefix)
@@ -1312,12 +1309,10 @@ InputServer <- function(id, tables, projSpace,
       req(isTRUE(tables$metaStatus), isTRUE(tables$exprStatus))
       isolate({
         counts1 <- tables$counts
-        total_count <- NULL
         if (!is.null(counts1) && !is.null(tables$meta_all)) {
           tables$log2CPM <- DataTransform(counts1,
             meta = tables$meta_all,
-            norm.method = "log2CPM",
-            total_count = total_count
+            norm.method = "log2CPM"
           )
           renderDiagnosticPlots(counts1, tables$prefix)
         }

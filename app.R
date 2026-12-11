@@ -15,7 +15,6 @@ library(plotly)
 library(heatmaply)
 library(edgeR)
 library(limma)
-library(DESeq2)
 library(stringr)
 library(scales)
 library(fontawesome)
@@ -86,7 +85,7 @@ ui <- shinydashboardPlus::dashboardPage(
   skin = "blue",
 
   header = shinydashboardPlus::dashboardHeader(
-    title = "SPADE",
+    title = "SARDE",
     titleWidth = 260,
     leftUi = tagList(
       tags$div(

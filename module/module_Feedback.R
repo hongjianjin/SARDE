@@ -28,7 +28,7 @@ FeedbackUI <- function(id) {
         width = 6,
         paste0(
           "Dr. Hongjian Jin developed the original RNA-seq differential expression Shiny app, ",
-          "RNAseqERCC report workflow, and EnrichR analysis module that formed the foundation of SPADE."
+          "RNAseqERCC report workflow, and EnrichR analysis module that formed the foundation of SARDE."
         )
       ),
       userBox(
@@ -41,7 +41,7 @@ FeedbackUI <- function(id) {
         status = "primary",
         width = 6,
         paste0(
-          "Dr. Surbhi Sona integrated these components into SPADE, added fGSEA analysis, ",
+          "Dr. Surbhi Sona integrated these components into SARDE, added fGSEA analysis, ",
           "and led the platform rebranding and continued development."
         )
       )
@@ -54,7 +54,7 @@ FeedbackUI <- function(id) {
         collapsible = FALSE,
         title = "Contact and Support",
         HTML(paste0(
-          "SPADE is developed and maintained by the Center for Applied Bioinformatics ",
+          "SARDE is developed and maintained by the Center for Applied Bioinformatics ",
           "(CAB) at St. Jude Children's Research Hospital. CAB provides bioinformatics ",
           "analyses, services, and collaboration opportunities. For questions or ",
           "suggestions, contact <b>CAB.HelpDesk@stjude.org</b>.",

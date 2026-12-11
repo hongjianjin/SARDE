@@ -363,8 +363,7 @@ AnalyzeServer <- function(id, tables, projSpace, projDir, inputVals) {
       cat("\n[AnalyzeServer]: generate log2CPM\n")
       tables$log2CPM <- DataTransform(tables$counts,
         meta = tables$meta_all,
-        norm.method = "log2CPM",
-        total_count = tables$counts_total
+        norm.method = "log2CPM"
       )
       tables$norm.data <- tables$log2CPM
       tables$prefix <- paste0(outDir, "/RNAseq_", comp)
