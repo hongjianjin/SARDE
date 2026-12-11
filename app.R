@@ -27,6 +27,7 @@ source("module/RNAseq.Funcs.R")
 source("module/RNAseq.ERCC.Func.R")
 source("module/RNAseq.fgsea.Func.R")
 source("module/RNAseq.enrichr.Func.R")
+source("module/RNAseq.Report.Func.R")
 
 # source Modules
 source("module/module_Analyze.R")

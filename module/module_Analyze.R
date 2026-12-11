@@ -559,6 +559,23 @@ AnalyzeServer <- function(id, tables, projSpace, projDir, inputVals) {
             logIt(tables$logFile, action = "Output", parameter = "DEGs table", value = basename(outFile))
           }
 
+          # Reproducibility report (inputs, re-run script, versions, checksums)
+          repFiles <- if (isTRUE(tables$erccMode) && !is.null(tables$counts_ERCC)) {
+            c("ERCC DE table" = outFile_ercc, "TMM DE table" = outFile_tmm)
+          } else {
+            c("DE table" = outFile)
+          }
+          WriteReproducibilityReport(
+            outDir = outDir, comp = comp, counts = tables$counts, meta = tables$meta,
+            annotation = tables$annotation,
+            counts_ERCC = if (isTRUE(tables$erccMode) && !is.null(tables$counts_ERCC)) ercc_for_de else NULL,
+            resultFiles = repFiles[file.exists(repFiles)],
+            inputFiles = c(tables$countFile, tables$metaFile),
+            settings = list(`Genes in count matrix` = nrow(tables$counts),
+                            `Samples in metadata` = nrow(tables$meta)),
+            appDir = projSpace
+          )
+
           progress$inc(0.07, detail = "Saving QC outputs...")
           saveQcOutputsForCurrentAnalysis(comp = tables$comp)
 

@@ -41,6 +41,9 @@ jobs:
       - name: Pipeline smoke test (example data, TMM and ERCC)
         run: Rscript tests/smoke_pipeline.R
 
+      - name: Reproducibility report smoke test
+        run: Rscript tests/smoke_report.R
+
       - name: App smoke test (start the app and fetch the page)
         shell: bash
         run: bash tests/smoke_app.sh
