@@ -33,8 +33,13 @@ run_one <- function(a, b, m, use_ercc) {
     res <- RNAseqDE2(counts[, mm$ID], meta = mm, comp = "A_VS_B",
                      counts_ERCC = if (use_ercc) ercc[, mm$ID] else NULL))))
   de <- res$DE
+  sh <- res$ErccShift; st <- res$ErccStat
   data.frame(n_genes = nrow(de), fdr05 = sum(de$adj.P.Val < 0.05), fdr10 = sum(de$adj.P.Val < 0.10),
-             p05 = mean(de$P.Value < 0.05))
+             p05 = mean(de$P.Value < 0.05),
+             # ERCC QC for the pseudo-comparison (NA for TMM runs)
+             shift_fc = if (use_ercc) sh$Shift_FC else NA, shift_auc = if (use_ercc) sh$AUC else NA,
+             shift_call = if (use_ercc) sh$SHIFT else NA,
+             nf_ratio_range = if (use_ercc) diff(range(st$nf_ERCC / st$nf_libSize)) else NA)
 }
 
 rows <- list()
