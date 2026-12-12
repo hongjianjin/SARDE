@@ -1,5 +1,4 @@
 library(shiny)
-library(rtracklayer)
 library(dplyr)
 library(fgsea)
 library(data.table)

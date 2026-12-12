@@ -5,7 +5,6 @@ library(ggplot2)
 library(tibble)
 library(ggtext)
 library(grid)
-library(tidyverse)
 
 #' Build range-aware x-axis breaks for fGSEA plots
 #'

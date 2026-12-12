@@ -17,14 +17,14 @@ pkgs_cran <- c(
   "ggplot2", "ggrepel", "plotly", "heatmaply", "patchwork", "reshape2",
   "ggtext", "gridExtra", "scales",
   # Tables / data manipulation / files
-  "DT", "dplyr", "data.table", "tibble", "stringr", "tidyverse",
+  "DT", "dplyr", "data.table", "tibble", "stringr",
   "openxlsx", "zip", "markdown", "htmltools", "fontawesome",
   # Enrichment
   "enrichR", "msigdbr"
 )
 
 # Bioconductor packages
-pkgs_bioc <- c("edgeR", "limma", "fgsea", "rtracklayer")
+pkgs_bioc <- c("edgeR", "limma", "fgsea")
 
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
   install.packages("BiocManager")
