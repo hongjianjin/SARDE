@@ -91,11 +91,11 @@ If there is no technical effect, the boxplots are centered around zero and becom
 3. Plots are generated from voom normalized log2CPM data.
 
 ### Enrichment analysis
-1. Two types of enrichment analysis options are available: (1) fGSEA and (2) enrichR
-2. fGSEA is a fast implementation of GSEA analysis which utilizes ranked DE genes (.rnk files). Genes are ranked by -log10Pvalue, log2FC or t statistics (these are among the standard columns in limma DE output table). 
-3. enrichR is run on DE genes extracted from DE tables. Genes are split into Upregulated and Downregulated categories based on log2FC values and enrich R is run on each category separately. Each gene set can be filtered by Pvalue, FDR or log2FC (Default filter: Pvalue <= 0.05). Genes are then ranked by one of the 3 metric (same choices as fGSEA) to select topN genes where N cannot exceed 500. (Default ranking by -log10Pvalue) 
-4. Only significant outputs (P.value<0.05) are retained and used for plotting.
-5. Both fGSEA and enrichR outputs can be used to generate barplots and dotplots for topN genes (min 5, max 25, default 10) in each category (Upregulated and Downregulated). Dotplots are generated using ggplot2 and barplots are generated using plotly.
+1. Two types of enrichment analysis are available: (1) fGSEA (ranked-list enrichment) and (2) EnrichR (over-representation).
+2. fGSEA uses all tested genes, ranked by the moderated t-statistic (default) or by sign(log2FC) x -log10(P-value), against MSigDB collections (Hallmark, KEGG, Reactome, GO, immunologic signatures) or a user-supplied GMT file. Gene sets with fewer than 15 genes are skipped. No significance cut-off is needed.
+3. EnrichR is run separately on up- and down-regulated genes (log2FC > 0 and < 0). Within each direction genes are ranked by the same two metrics (default: t-statistic) and the top N are submitted, with N = 100, 250 (default) or 500. **No significance threshold (P-value, FDR or log2FC) is applied to this list**, so the list always has a fixed size when enough genes are available; check the DE summary to see how many genes are significant. EnrichR libraries are updated over time, so record the date of the query.
+4. Only terms with P < 0.05 (EnrichR P-value) are kept in the saved tables and plots; adjusted P-values are kept in the tables.
+5. fGSEA and EnrichR results can be shown as bar and dot plots (and lollipop plots for fGSEA) for the top pathways per direction (5-25, default 10).
 
 ## History
 
