@@ -39,6 +39,14 @@ DocumentationUI <- function(id) {
                 "using those DE outputs. It requires a raw count matrix and metadata as inputs, and generates QC",
                 "assessment and performs DE analysis. It can also generate visualizations including PCA, volcano plot, Pairwise",
                 "Average Gene Expression (AveExpr) plot, heatmaps, etc."
+              ),
+              tags$p(
+                "A full user manual with worked examples is available at ",
+                tags$a(
+                  "github.com/hongjianjin/SARDE/tree/main/docs/manual",
+                  href = "https://github.com/hongjianjin/SARDE/tree/main/docs/manual",
+                  target = "_blank"
+                ), "."
               )
             ),
             column(

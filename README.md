@@ -4,6 +4,7 @@
 - [Introduction](#introduction)
 - [Features](#features)
 - [Installation](#installation)
+- [User manual](#user-manual)
 - [Method](#method)
   - [Data Preparation](#data-preparation)
   - [QC evaluation](#qc-evaluation)
@@ -56,6 +57,9 @@ shiny::runApp()
 ```
 
 The full dependency list is in `install.R`. If installation of a package fails, the script reports which one.
+
+## User manual
+A step-by-step manual with a worked example, guidance on reading QC and ERCC results, and troubleshooting is in [docs/manual](docs/manual/README.md). A shorter question-and-answer list is in [docs/SARDE_faq.md](docs/SARDE_faq.md).
 
 ## Method
 ### Data Preparation
