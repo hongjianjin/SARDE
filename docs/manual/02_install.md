@@ -1,6 +1,6 @@
 # 2. Install and start
 
-**Hosted application.** A hosted version is planned at https://sarde.shinyapps.io/sarde (address to be confirmed after deployment). The hosted app has limited memory; for large data sets, or if the page does not respond, use the local installation.
+**Hosted application.** A hosted version is available at https://sarde.shinyapps.io/sarde (no installation needed). After a period of inactivity the first page load takes about 30 seconds while the server starts; wait for the page to finish loading before clicking. The hosted app has limited memory (1 GB), so for large gene-set collections (for example GO Biological Process) or large datasets use the local installation. Uploaded files and results are deleted when the session ends.
 
 **Local installation.** SARDE is a Shiny app, not an R package. R 4.4 or newer is recommended.
 
