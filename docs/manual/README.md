@@ -16,7 +16,7 @@ Manual for SARDE version 3.0.1 (Spike-in Aware RNA-seq Differential Expression; 
 | [10. Step 6: Download](10_download_reproducibility.md) | Output folders and the reproducibility folder |
 | [11. QuickFile tools](11_quickfile.md) | Metadata editor and table merger |
 | [12. Worked example A](12_worked_example_ercc.md) | Example 3 (mouse, ERCC), with screenshots |
-| 13. Worked example B | A published data set (GSE132705): to be added |
+| [13. Worked example B](13_worked_example_geo.md) | A published data set (GSE132705), from the GEO count file to results (screenshots to be added) |
 | [14. How to read the results](14_interpretation.md) | QC, ERCC, differential expression, enrichment; when not to trust a result |
 | [15. Troubleshooting](15_troubleshooting.md) | Common problems |
 | [16. Citing and support](16_citing.md) | Citation, versions, where to ask |
