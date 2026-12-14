@@ -35,6 +35,12 @@ jobs:
           sudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev \
             libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev
 
+      # BH 1.93.0-1 (Dec 2026) breaks compiling BiocParallel 1.48.0 on Linux (ipcmutex.cpp).
+      # Pin the last version that worked until the upstream packages are fixed.
+      - name: Pin BH 1.90.0-1 (Ubuntu)
+        if: runner.os == 'Linux'
+        run: Rscript -e 'install.packages("https://cran.r-project.org/src/contrib/Archive/BH/BH_1.90.0-1.tar.gz", repos = NULL, type = "source")'
+
       - name: Install SARDE dependencies (as a user would)
         run: Rscript install.R
 
