@@ -590,7 +590,10 @@ run_fgsea <- function(ranks = NULL,
     ranks <- ranks[!duplicated(names(ranks))]
 
     # Run fgsea analysis
-    fgseaRes <- fgsea(fgsea_sets, stats = ranks, minSize = 15)
+    # Run serially: the default BiocParallel backend starts one R worker per core
+    # (22 workers on a 24-core PC), which used > 5 GB of memory with a large set such as GO:BP.
+    fgseaRes <- fgsea(fgsea_sets, stats = ranks, minSize = 15,
+                      BPPARAM = BiocParallel::SerialParam())
 
 
     # Part2: Add pathway size and gene ratio to the result table, and sort by NES
