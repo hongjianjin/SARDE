@@ -36,7 +36,9 @@ Unlike most existing RNA-seq Shiny applications, SARDE incorporates ERCC spike-i
 ## Installation
 SARDE is a Shiny app, not an R package. Clone the repository and run `app.R`; there is nothing to build or install as a package.
 
-**Requirements:** R 4.4 or newer is recommended. R 4.4 has been confirmed to work. R 4.3 may need older versions of some package libraries.
+**Requirements:** R 4.4 or newer is recommended. Installation and a smoke test (example data, differential expression, app start) are checked automatically on Ubuntu, Windows and macOS with R 4.4 and with the current R release (4.6.2 in December 2026). R 4.3 may need older versions of some package libraries; R 4.5 has not been tested separately.
+
+**Linux note (December 2026):** with R 4.6, BiocParallel 1.48.0 fails to compile against BH 1.93.0-1 (an error in `ipcmutex.cpp`, which stops installation of `fgsea`). If you see this, install BH 1.90.0-1 first: `install.packages("https://cran.r-project.org/src/contrib/Archive/BH/BH_1.90.0-1.tar.gz", repos = NULL, type = "source")`, then run `Rscript install.R` again. Our CI pins the same version.
 
 1. Clone the repository.
 ```bash
