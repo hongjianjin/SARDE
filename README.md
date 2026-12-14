@@ -21,7 +21,7 @@
   - [sessionInfo()](#sessioninfo)
 
 ## Introduction
-SARDE (Spike-in Aware RNA-seq Differential Expression; formerly SPADE) is an interactive R Shiny application for coding-independent RNA-seq analysis. SARDE supports differential expression analysis using limma-voom, interactive data visualization, and downstream functional enrichment analysis within a unified web interface. Current version: 3.0.1.
+SARDE (Spike-in Aware RNA-seq Differential Expression; formerly SPADE) is an interactive R Shiny application for coding-independent RNA-seq analysis. SARDE supports differential expression analysis using limma-voom, interactive data visualization, and downstream functional enrichment analysis within a unified web interface. Current version: 3.1.0.
 
 Unlike most existing RNA-seq Shiny applications, SARDE incorporates ERCC spike-in controls for technical quality assessment and spike-in-based normalization. This enables users to directly compare results obtained using alternative normalization strategies, including TMM-based and ERCC-based workflows. By integrating established statistical methods with an accessible and reproducible analysis workflow, SARDE enables experimental researchers to perform comprehensive transcriptomic analyses without programming expertise.
 

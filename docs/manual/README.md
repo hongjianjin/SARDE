@@ -1,6 +1,6 @@
 # SARDE user manual
 
-Manual for SARDE version 3.0.1 (Spike-in Aware RNA-seq Differential Expression; formerly SPADE). It follows the order of the tabs in the application.
+Manual for SARDE version 3.1.0 (Spike-in Aware RNA-seq Differential Expression; formerly SPADE). It follows the order of the tabs in the application.
 
 | Chapter | Content |
 |---|---|

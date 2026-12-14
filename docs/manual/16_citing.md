@@ -1,6 +1,6 @@
 # 16. Citing and support
 
-**Version.** This manual describes SARDE 3.0.1. The version is shown in `report.md` of each analysis.
+**Version.** This manual describes SARDE 3.1.0. The version is shown in `report.md` of each analysis.
 
 **Citing.** The paper describing SARDE is under review; the citation will be added here when it is published. Please also cite the methods you use: limma-voom, edgeR (TMM), fGSEA, EnrichR and MSigDB.
 
