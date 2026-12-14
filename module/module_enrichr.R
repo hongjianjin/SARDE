@@ -924,10 +924,33 @@ mod_enrichr_server <- function(id, tables) {
     enrichr_db_choices_rv <- reactiveVal(character(0))
     enrichr_db_term_counts_rv <- reactiveVal(setNames(integer(0), character(0)))
 
+    # The Enrichr database list needs network calls. They used to run when the session
+    # started, which blocked every button for up to ~100 s on the hosted server (attaching
+    # enrichR checks six web services). Now they run once, after the first analysis has
+    # run, and enrichR is loaded without attaching (no connection check).
+    # Same options that library(enrichR) sets when it is attached, without the slow
+    # connection check of all six Enrichr web services that attaching also performs.
+    init_enrichr_options <- function() {
+      if (is.null(getOption("enrichR.sites.base.address"))) {
+        options(enrichR.sites.base.address = "https://maayanlab.cloud/")
+        options(enrichR.base.address = "https://maayanlab.cloud/Enrichr/")
+        options(speedrichr.base.address = "https://maayanlab.cloud/speedrichr/api/")
+        options(enrichR.live = TRUE, enrichR.quiet = FALSE, modEnrichR.use = TRUE)
+        options(enrichR.sites = c("Enrichr", "FlyEnrichr", "WormEnrichr",
+                                  "YeastEnrichr", "FishEnrichr", "OxEnrichr"))
+      }
+      invisible(TRUE)
+    }
+
     observe({
-      if (!require("enrichR", quietly = TRUE, warn.conflicts = FALSE)) {
+      req(tables$currentOutDir)   # set once a differential analysis has run
+      if (length(isolate(enrichr_db_choices_rv())) > 0) {
         return()
       }
+      if (!requireNamespace("enrichR", quietly = TRUE)) {
+        return()
+      }
+      init_enrichr_options()
 
       # Initialize the Enrichr connection (required before listEnrichrDbs works)
       tryCatch(enrichR::setEnrichrSite("Enrichr"), error = function(e) NULL)
@@ -1000,13 +1023,14 @@ mod_enrichr_server <- function(id, tables) {
       proceed_with_enrichr(FALSE)
       enrichr_run_stats_rv(NULL)
 
-      if (!require("enrichR", quietly = TRUE, warn.conflicts = FALSE)) {
+      if (!requireNamespace("enrichR", quietly = TRUE)) {
         flashMessage("EnrichR Error",
           "Package 'enrichR' is not installed. Please install it and rerun.",
           type = "error"
         )
         return(invisible(NULL))
       }
+      init_enrichr_options()
 
       selected_dbs <- input$enrichr_db_all
       if (is.null(selected_dbs)) selected_dbs <- character(0)
