@@ -1108,6 +1108,11 @@ mod_fgsea_server <- function(id, tables, run_fgsea) {
                   out_dir = out_dir,
                   rnk_label = rnk_label
                 )
+                LogEnrichmentRun(out_dir, "fGSEA", ranking_file = rnk_label, library = sel,
+                                 species = if (use_custom_gmt) "custom GMT" else tables$species,
+                                 n_ranked_genes = length(ranks_vec),
+                                 n_gene_sets_tested = nrow(res), min_set_size = 15,
+                                 query_date = format(Sys.Date(), "%Y-%m-%d"))
               }
             }
           })

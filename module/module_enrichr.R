@@ -1147,6 +1147,10 @@ mod_enrichr_server <- function(id, tables) {
         return(invisible(NULL))
       }
 
+      LogEnrichmentRun(out_dir, "EnrichR", comparison = comp_label, ranking = rank_metric,
+                       genes_per_direction = top_gene_n, n_up = length(genes_up),
+                       n_down = length(genes_down), libraries = names(all_results),
+                       query_date = format(Sys.Date(), "%Y-%m-%d"))
       enrichr_results_rv(all_results)
       enrichr_stats <- build_enrichr_run_stats(all_results)
       enrichr_run_stats_rv(enrichr_stats)

@@ -190,3 +190,53 @@ WriteReproducibilityReport <- function(outDir, comp, counts, meta, annotation = 
     NULL
   })
 }
+
+#' Record one enrichment run in the analysis folder
+#'
+#' Appends a row to `reproducibility/enrichment_settings.tsv` inside the analysis
+#' folder (or, if the given folder has no `reproducibility` subfolder, the nearest
+#' parent that has one), so that the ranking metric, gene-set libraries, list size,
+#' species and the date of the EnrichR query are kept with the analysis.
+#'
+#' @param out_dir Analysis folder, or a folder inside it.
+#' @param tool "EnrichR" or "fGSEA".
+#' @param ... Named values to record (for example ranking, libraries, n_genes).
+#' @return TRUE if a row was written, FALSE otherwise (invisibly). Never errors.
+LogEnrichmentRun <- function(out_dir, tool, ...) {
+  tryCatch({
+    d <- normalizePath(out_dir, winslash = "/", mustWork = FALSE)
+    repDir <- NULL
+    for (i in 1:3) {
+      if (dir.exists(file.path(d, "reproducibility"))) {
+        repDir <- file.path(d, "reproducibility")
+        break
+      }
+      d <- dirname(d)
+    }
+    if (is.null(repDir)) {
+      return(invisible(FALSE))
+    }
+    vals <- list(...)
+    vals <- lapply(vals, function(v) paste(as.character(v), collapse = ";"))
+    ver <- tryCatch(trimws(readLines(file.path(getwd(), "VERSION"), n = 1, warn = FALSE)),
+                    error = function(e) NA_character_)
+    row <- data.frame(
+      time = format(Sys.time(), "%Y-%m-%d %H:%M:%S"),
+      tool = tool, sarde_version = ver, vals,
+      stringsAsFactors = FALSE, check.names = FALSE
+    )
+    f <- file.path(repDir, "enrichment_settings.tsv")
+    if (file.exists(f)) {
+      old <- read.delim(f, stringsAsFactors = FALSE, check.names = FALSE, colClasses = "character")
+      cols <- union(colnames(old), colnames(row))
+      for (cc in setdiff(cols, colnames(old))) old[[cc]] <- NA_character_
+      for (cc in setdiff(cols, colnames(row))) row[[cc]] <- NA_character_
+      row <- rbind(old[, cols, drop = FALSE], row[, cols, drop = FALSE])
+    }
+    write.table(row, f, sep = "\t", quote = FALSE, row.names = FALSE)
+    invisible(TRUE)
+  }, error = function(e) {
+    message("[Report] Could not record enrichment settings: ", conditionMessage(e))
+    invisible(FALSE)
+  })
+}

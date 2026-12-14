@@ -12,7 +12,8 @@ Every differential expression run writes a `reproducibility` folder inside its a
 - `inputs/`: the count, metadata, annotation and (if used) ERCC tables exactly as passed to the analysis.
 - `run_analysis.R`: re-runs the differential expression step.
 - `sessionInfo.txt`: the output of `sessionInfo()`.
+- `enrichment_settings.tsv`: one row for each enrichment run you start in Step 5 (EnrichR or fGSEA), with the date and time, SARDE version, comparison, ranking metric or ranking file, gene-set libraries, number of genes per direction (EnrichR), species and the date of the query. The EnrichR query date matters because the libraries are updated over time.
 
 **To re-run:** set the R working directory to the `reproducibility` folder, set the environment variable `SARDE_HOME` to the SARDE folder (the one that contains `app.R`), and run `source("run_analysis.R")`. The script reloads the saved tables, repeats the analysis and prints `REPRODUCED` if the result file is identical to the one written by the app, or `DIFFERENT` if it is not.
 
-**What it does not cover.** The report covers the differential expression step. The settings of the plots and of the enrichment step (ranking metric, libraries, query date) are not recorded in it; note them yourself, especially the EnrichR query date.
+**What it does not cover.** The `report.md` and the re-run script cover the differential expression step only; enrichment results are not re-computed by `run_analysis.R`. Plot settings (cut-offs, labels) are not recorded; note them yourself if you need them.
