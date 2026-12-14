@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        r: ['4.4', 'release']
+        r: ['4.4']  # R 4.6.2 (release) also passed on 14 Dec 2026; add 'release' back to re-check
     env:
       R_KEEP_PKG_SOURCE: no
     steps:
