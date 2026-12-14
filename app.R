@@ -120,9 +120,11 @@ ui <- shinydashboardPlus::dashboardPage(
         fluidPage(
           disconnectMessage(
             text = paste0(
-              "*** R session error. Check input file format and sample size per GROUP. ",
-              "Both files must use the same separator. At least two replicates required ",
-              "per GROUP. See [? Documentation] for details."),
+              "*** The connection to the SARDE server was lost. This happens when the server ",
+              "was stopped or restarted, the session timed out, or the R session ran out of memory ",
+              "or failed. Click [Restart Now] and load your files again. If it happens again right ",
+              "after you start an analysis, check that both files use the same separator and that ",
+              "each GROUP has at least two replicates. See [? Documentation] for details."),
             refresh        = "[Restart Now]",
             background     = "white", 
             top = 120, # distance away from top to message box
