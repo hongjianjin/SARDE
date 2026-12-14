@@ -1,5 +1,5 @@
-library(msigdbr)
-library(fgsea)
+# msigdbr and fgsea are not attached here: they are large (about 100 MB together) and only
+# needed when fGSEA is run, so they are called with msigdbr:: and fgsea:: below.
 library(dplyr)
 library(ggplot2)
 library(tibble)
@@ -565,7 +565,7 @@ run_fgsea <- function(ranks = NULL,
       if (is.null(db)) {
         stop("'db' must be specified when no custom GMT is provided.")
       }
-      m_df <- msigdbr(species = species, collection = db, subcollection = subcat)
+      m_df <- msigdbr::msigdbr(species = species, collection = db, subcollection = subcat)
 
       # Auto-detect Ensembl IDs: if >10% of rank names start with ENSG/ENSMUSG
       use_ensembl <- mean(grepl("^ENS[A-Z]*G[0-9]+", names(ranks))) > 0.1
@@ -592,7 +592,7 @@ run_fgsea <- function(ranks = NULL,
     # Run fgsea analysis
     # Run serially: the default BiocParallel backend starts one R worker per core
     # (22 workers on a 24-core PC), which used > 5 GB of memory with a large set such as GO:BP.
-    fgseaRes <- fgsea(fgsea_sets, stats = ranks, minSize = 15,
+    fgseaRes <- fgsea::fgsea(fgsea_sets, stats = ranks, minSize = 15,
                       BPPARAM = BiocParallel::SerialParam())
 
 

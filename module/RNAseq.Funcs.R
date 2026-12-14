@@ -2744,8 +2744,6 @@ CreateMatIdFile <- function(mat, matIdFile) {
 ##### =====================================================================
 
 
-library(fgsea)
-library(msigdbr)
 library(ggplot2)
 
 #' Run fgsea from a differential marker file
@@ -2763,7 +2761,7 @@ run_fgsea_v2 <- function(diff_file, db, sig_only = FALSE, out) {
   ## TODO: Add code to allow loading custom gmt file ##
 
   # Extract gene set from msig db
-  m_df <- msigdbr(species = "Homo sapiens", category = db)
+  m_df <- msigdbr::msigdbr(species = "Homo sapiens", category = db)
   fgsea_sets <- m_df %>% split(x = .$gene_symbol, f = .$gs_name)
 
 
@@ -2796,10 +2794,10 @@ run_fgsea_v2 <- function(diff_file, db, sig_only = FALSE, out) {
   cluster.genes <- diff_tab %>% dplyr::select(gene, rank)
   ranks <- deframe(cluster.genes)
 
-  eplot <- plotEnrichment(fgsea_sets, ranks)
+  eplot <- fgsea::plotEnrichment(fgsea_sets, ranks)
 
   # Run GSEA
-  fgseaRes <- fgsea(fgsea_sets, stats = ranks)
+  fgseaRes <- fgsea::fgsea(fgsea_sets, stats = ranks)
 
   # Organize results
   fgseaResTidy <- fgseaRes %>%

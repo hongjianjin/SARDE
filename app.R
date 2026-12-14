@@ -49,14 +49,15 @@ source("www/theme-ui.R")
 options(shiny.maxRequestSize = 100 * 1024^2)
 options(stringsAsFactors = FALSE)
 
-# Global constants 
+# Global constants (the example count tables below are only previewed in the Documentation tab,
+# so only the first rows are read; the examples are read in full when their button is clicked)
 projSpace <- getwd()
 
 metaFile1 <- file.path("data", "Example1_meta2.txt")  
 countFile1 <- file.path("data", "Example1_RSEM_count2.txt")  #simulated
 metaExample1 <- tryCatch(read.table(metaFile1, fill=TRUE, check.names = FALSE, header = T, sep = "\t", quote = ""),
                          error = function(e) { message("Warning: ", metaFile1, " not found"); data.frame() })
-countExample1 <- tryCatch(read.table(countFile1, fill=TRUE, check.names = FALSE, header = T,sep = "\t",quote = ""),
+countExample1 <- tryCatch(read.table(countFile1, nrows = 20, fill=TRUE, check.names = FALSE, header = T,sep = "\t",quote = ""),
                           error = function(e) { message("Warning: ", countFile1, " not found"); data.frame() })
 
 metaFile2 <- file.path("data", "Example2_sample_meta.txt")  
@@ -64,7 +65,7 @@ countFile2 <- file.path("data", "Example2_RSEM_count2.txt")
 
 metaExample2 <- tryCatch(read.table(metaFile2, fill=TRUE, check.names = FALSE, header = T,sep = "\t",quote = ""),
                          error = function(e) { message("Warning: ", metaFile2, " not found"); data.frame() })
-countExample2 <- tryCatch(read.table(countFile2, fill=TRUE, check.names = FALSE, header = T,sep = "\t",quote = ""),
+countExample2 <- tryCatch(read.table(countFile2, nrows = 20, fill=TRUE, check.names = FALSE, header = T,sep = "\t",quote = ""),
                           error = function(e) { message("Warning: ", countFile2, " not found"); data.frame() })
 
 metaFile3 <- file.path("data", "Example3_sample_meta.txt")  
@@ -72,7 +73,7 @@ countFile3 <- file.path("data", "Example3_RSEM_with_ERCC_count.txt")
 
 metaExample3 <- tryCatch(read.table(metaFile3, fill=TRUE, check.names = FALSE, header = T,sep = "\t",quote = ""),
                          error = function(e) { message("Warning: ", metaFile3, " not found"); data.frame() })
-countExample3 <- tryCatch(read.table(countFile3, fill=TRUE, check.names = FALSE, header = T,sep = "\t",quote = ""),
+countExample3 <- tryCatch(read.table(countFile3, nrows = 20, fill=TRUE, check.names = FALSE, header = T,sep = "\t",quote = ""),
                           error = function(e) { message("Warning: ", countFile3, " not found"); data.frame() })
 
 active_theme_name <- getOption("shinyRNAseq.theme", "fresh")
