@@ -16,6 +16,7 @@ app_files <- c(
 )
 app_files <- setdiff(unique(app_files), "module/RNAseq.ERCC.Main.R")   # standalone CLI script, not used by the app
 app_files <- app_files[!grepl("Thumbs\\.db$", app_files)]
+app_files <- app_files[!dir.exists(app_files)]   # drop directory entries such as docs/manual (the manual stays on GitHub)
 
 account <- Sys.getenv("SHINYAPPS_ACCOUNT", unset = NA)
 if (is.na(account)) stop("Set SHINYAPPS_ACCOUNT to your shinyapps.io account name.")
