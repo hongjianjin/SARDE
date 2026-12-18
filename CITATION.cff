@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use SARDE, please cite it using the metadata below."
+title: "SARDE: ERCC Spike-in Aware RNA-seq Differential Expression and Functional Enrichment Analysis"
+type: software
+version: "3.1.1"
+date-released: "2026-12-18"
+doi: "10.5281/zenodo.25397578"
+license: Apache-2.0
+repository-code: "https://github.com/hongjianjin/SARDE"
+url: "https://sarde.shinyapps.io/sarde"
+authors:
+  - family-names: "Sona"
+    given-names: "Surbhi"
+    affiliation: "St. Jude Children's Research Hospital"
+  - family-names: "Fan"
+    given-names: "Yiping"
+    affiliation: "St. Jude Children's Research Hospital"
+  - family-names: "Wu"
+    given-names: "Gang"
+    affiliation: "St. Jude Children's Research Hospital"
+  - family-names: "Jin"
+    given-names: "Hongjian"
+    affiliation: "St. Jude Children's Research Hospital"
+keywords:
+  - RNA-seq
+  - differential expression
+  - ERCC spike-in
+  - Shiny

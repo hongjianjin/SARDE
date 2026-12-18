@@ -1,5 +1,7 @@
 ## SARDE: ERCC Spike-in Aware RNA-seq Differential Expression and Functional Enrichment Analysis
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25397578.svg)](https://doi.org/10.5281/zenodo.25397578)
+
 ## Table of Contents
 - [Introduction](#introduction)
 - [Features](#features)
@@ -14,6 +16,7 @@
   - [Differential expression analysis](#differential-expression-analysis)
   - [Enrichment analysis](#enrichment-analysis)
 - [History](#history)
+- [How to cite](#how-to-cite)
 - [Maintainers](#maintainers)
 - [Contact](#contact)
 - [Notes](#notes)
@@ -21,7 +24,7 @@
   - [sessionInfo()](#sessioninfo)
 
 ## Introduction
-SARDE (Spike-in Aware RNA-seq Differential Expression; formerly SPADE) is an interactive R Shiny application for coding-independent RNA-seq analysis. SARDE supports differential expression analysis using limma-voom, interactive data visualization, and downstream functional enrichment analysis within a unified web interface. Current version: 3.1.0.
+SARDE (Spike-in Aware RNA-seq Differential Expression; formerly SPADE) is an interactive R Shiny application for coding-independent RNA-seq analysis. SARDE supports differential expression analysis using limma-voom, interactive data visualization, and downstream functional enrichment analysis within a unified web interface. Current version: 3.1.1.
 
 Unlike most existing RNA-seq Shiny applications, SARDE incorporates ERCC spike-in controls for technical quality assessment and spike-in-based normalization. This enables users to directly compare results obtained using alternative normalization strategies, including TMM-based and ERCC-based workflows. By integrating established statistical methods with an accessible and reproducible analysis workflow, SARDE enables experimental researchers to perform comprehensive transcriptomic analyses without programming expertise.
 
@@ -178,6 +181,16 @@ If there is no technical effect, the boxplots are centered around zero and becom
 31) removed unused DESeq2 VST and SLAM-seq code; log2CPM is the only visualization transform [12/11/2026].
 32) removed package-style install; clone the repository, run `install.R`, then `shiny::runApp()` [12/11/2026].
 33) removed unused enrichplot and scatterpie dependencies; faster startup [12/11/2026].
+
+## How to cite
+
+If you use SARDE, please cite the software archive on Zenodo:
+
+> Sona S, Fan Y, Wu G, Jin H. SARDE: ERCC Spike-in Aware RNA-seq Differential Expression and Functional Enrichment Analysis (version 3.1.1). Zenodo. https://doi.org/10.5281/zenodo.25397578
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25397578.svg)](https://doi.org/10.5281/zenodo.25397578)
+
+GitHub also shows a "Cite this repository" button, which reads `CITATION.cff`. The manuscript describing SARDE is under review; this section will be updated with the paper reference after publication.
 
 ## Maintainers
 

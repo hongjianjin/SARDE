@@ -2,10 +2,24 @@ name: install-check
 
 # Installs SARDE from a blank R on Windows, macOS and Ubuntu, starts the app, and
 # runs an ERCC-aware differential expression on the bundled example data.
+# Documentation-only changes (*.md, docs/, CITATION.cff, LICENSE) do not start a run;
+# use "Run workflow" (workflow_dispatch) to start one manually.
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'CITATION.cff'
+      - 'LICENSE'
+      - '.gitignore'
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'CITATION.cff'
+      - 'LICENSE'
+      - '.gitignore'
   workflow_dispatch:
 
 jobs:
