@@ -105,6 +105,15 @@ If there is no technical effect, the boxplots are centered around zero and becom
 
 ## History
 
+**12/14/2026 version 3.1.0**
+
+1) Renamed the application from SPADE to SARDE (Spike-in Aware RNA-seq Differential Expression).
+2) ERCC spike-in QC: spike-in fraction, correlation with expected concentrations, group-wise CV and a group shift test (QC and Visualize steps); ERCC-based and TMM normalization can be compared in the same workflow.
+3) Reproducibility: every differential expression run writes a `reproducibility/` folder (input tables, `run_analysis.R`, `sessionInfo.txt`, `report.md`); enrichment settings are recorded in `reproducibility/enrichment_settings.tsv`.
+4) Installation: `install.R` installs every package the code loads; unused packages (DESeq2, RUVSeq, EDASeq, optparse, ggpubr, Rsamtools, enrichplot, scatterpie, rtracklayer, tidyverse) were removed. Requires R 4.4 or newer.
+5) Performance and stability: faster start-up and lower memory; EnrichR web services are no longer contacted at session start (buttons respond immediately); fGSEA runs in a single process; the "connection lost" message lists the possible causes.
+6) Added a user manual with worked examples (`docs/manual/`), linked from the README and the Documentation tab.
+
 **08/21/2026 version 3.0**
 
 1) Added fGSEA module to run fGSEA analysis using ranked DE gene list (.rnk file).

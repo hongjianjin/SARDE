@@ -7,3 +7,7 @@ data/*
 module/RNAseq.ERCC.Main.R
 app.log
 page.html
+
+# Local deployment notes (not for GitHub)
+tmp_deployment_README.md
+rsconnect/

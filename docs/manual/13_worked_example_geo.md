@@ -50,7 +50,7 @@ The ERCC percentage is similar in the two groups (fold shift 0.96, P = 0.49), so
 
 In Step 3 set Group1 to **KO** and Group2 to **Ctrl** and press **Perform differential analysis**. The views to look at in Step 4 (and to capture for this chapter) are the ERCC QC summary with the shift test, the summary table, the volcano plots for the two normalizations, and the gene boxplots for TRIM28 and ACTL8.
 
-With ERCC normalization, 13,586 genes are tested and 5,729 have an FDR below 0.05 (2,555 up and 3,174 down); 1,211 genes also have |log2FC| of at least 1. With standard TMM normalization, 9,045 genes have an FDR below 0.05 (4,493 up and 4,552 down). TRIM28 is down-regulated in the knockout and ACTL8 is up-regulated, as in the published analysis. A comparison of the log2 fold changes with the earlier analysis in our supplement shows a correlation above 0.999 over the shared genes.
+With ERCC normalization, 13,586 genes are tested and 5,729 have an FDR below 0.05 (2,555 up and 3,174 down); 1,211 genes also have |log2FC| of at least 1. With standard TMM normalization, 9,045 genes have an FDR below 0.05 (4,493 up and 4,552 down). TRIM28 is down-regulated in the knockout and ACTL8 is up-regulated, as in the published analysis. A comparison of the log2 fold changes with the earlier analysis in our supplement shows a correlation above 0.999 over the shared genes. The ERCC counts above (5,729 genes; 2,555 up and 3,174 down) are the ones shown in panel B of revised Figure S1 in the manuscript supplement, and panels D and E of that figure show the EnrichR Hallmark results for the up-regulated and down-regulated genes.
 
 ## 7. Enrichment (Step 5)
 

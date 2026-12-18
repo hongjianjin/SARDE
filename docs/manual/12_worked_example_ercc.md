@@ -48,7 +48,7 @@ Set Group1 to **dKO** and Group2 to **WT**, so that the results describe dKO rel
 
 ![Library sizes and shift test](img/12_08_ercc_shift_test.jpg)
 
-**Volcano plots.** The TMM volcano plot is roughly symmetric around zero. The ERCC volcano plot is not: almost all of the genes are shifted towards positive log2 fold changes.
+**Volcano plots.** The TMM volcano plot is roughly symmetric around zero. The ERCC volcano plot is not: almost all of the genes are shifted towards positive log2 fold changes. The same comparison, rebuilt with SARDE 3.1.0, is shown in revised Figure S2 of the manuscript supplement (ERCC and TMM volcano plots in panels B and C, fGSEA of the Gene Ontology Biological Process collection in panels D and E); the counts quoted here (8,727 up and 151 down with ERCC; 2,203 up and 1,774 down with TMM) are the ones printed in that figure.
 
 ![Volcano plots with TMM and ERCC normalization](img/12_09_volcano_tmm_vs_ercc.jpg)
 
