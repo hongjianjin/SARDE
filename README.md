@@ -105,6 +105,11 @@ If there is no technical effect, the boxplots are centered around zero and becom
 
 ## History
 
+**12/18/2026 version 3.1.1**
+
+1) Updated the manual to cross-reference revised manuscript Supplementary Figures S1 and S2.
+2) Excluded local deployment notes and rsconnect state from GitHub. No application behavior changes.
+
 **12/14/2026 version 3.1.0**
 
 1) Renamed the application from SPADE to SARDE (Spike-in Aware RNA-seq Differential Expression).
